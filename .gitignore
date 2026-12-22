@@ -1,0 +1,12 @@
+# Terraform caches and local state
+**/.terraform/
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+crash.log
+crash.*.log
+
+# Local Lambda deployment bundles
+**/lambda.zip
