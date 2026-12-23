@@ -1,7 +1,7 @@
 # AWS Portfolio Projects
 
-Five AWS portfolio projects based on the architectures in the guide, implemented
-independently in Terraform and AWS CloudFormation.
+Six AWS portfolio projects based on the architectures in the guide, implemented
+independently in Terraform and AWS CloudFormation where applicable.
 
 | # | Project | Level | Main services |
 |---|---|---|---|
@@ -10,9 +10,12 @@ independently in Terraform and AWS CloudFormation.
 | 3 | [Serverless Application](03-serverless-application/README.md) | Intermediate | API Gateway, Lambda, DynamoDB, Cognito, WAF |
 | 4 | [Event-Driven Application](04-event-driven-application/README.md) | Intermediate | API Gateway, Lambda, SNS, SQS, DynamoDB |
 | 5 | [Containerized Microservices](05-containerized-microservices/README.md) | Advanced | ECS Fargate, ECR, Cloud Map, ALB |
+| 6 | [GitHub Actions to ECS](06-github-actions-to-ecs/README.md) | Intermediate | GitHub Actions, OIDC, ECR, ECS Fargate, ALB |
 
-Each project contains `terraform/` and `cloudformation/` deployment options. Use
-one IaC tool at a time; deploying both creates duplicate resources and costs.
+Projects 1–5 contain `terraform/` and `cloudformation/` deployment options.
+Project 6 uses Terraform for infrastructure and GitHub Actions for continuous
+delivery. Use one IaC tool at a time; deploying both creates duplicate resources
+and costs.
 
 ## Suggested learning path
 
