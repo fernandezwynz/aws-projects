@@ -9,6 +9,20 @@ idempotency records.
 consumer records each event ID once, making repeated deliveries safe for this
 demo. Failed messages are moved to the DLQ after repeated receives.
 
+## Architecture diagram
+
+```mermaid
+flowchart LR
+    client[Client] -->|POST /events| waf[AWS WAF<br/>rate-based rule]
+    waf --> api[Amazon API Gateway]
+    api --> publisher[Publisher Lambda]
+    publisher -->|publish event| sns[Amazon SNS topic]
+    sns -->|fan out| queue[Amazon SQS work queue]
+    queue -->|event source mapping| consumer[Consumer Lambda]
+    consumer -->|record event ID once| dynamodb[(DynamoDB idempotency table)]
+    queue -->|after repeated failures| dlq[(Amazon SQS dead-letter queue)]
+```
+
 ## Deploy
 
 Choose either `terraform/` or `cloudformation/`.

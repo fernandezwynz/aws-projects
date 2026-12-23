@@ -3,6 +3,18 @@
 **Level:** Beginner  
 **Architecture:** private S3 origin -> CloudFront with Origin Access Control -> optional custom domain; CloudFront WAF protects the distribution.
 
+## Architecture diagram
+
+```mermaid
+flowchart LR
+    visitor[Visitor] -->|HTTPS| cloudfront[Amazon CloudFront]
+    waf[AWS WAF] -. protects .-> cloudfront
+    cloudfront -->|OAC-signed origin request| bucket[(Private Amazon S3 bucket)]
+    oac[Origin Access Control] -. signs origin requests .-> cloudfront
+    route53[Amazon Route 53<br/>optional] -. DNS alias .-> cloudfront
+    acm[AWS Certificate Manager<br/>optional certificate] -. custom TLS .-> cloudfront
+```
+
 ## Deploy
 
 Choose either `terraform/` or `cloudformation/`; do not deploy both.

@@ -8,6 +8,31 @@ The EC2 instances serve a small demo page to make the load balancer testable.
 Extend the launch template with your own application and database integration.
 The RDS database is private; only the application security group can connect.
 
+## Architecture diagram
+
+```mermaid
+flowchart LR
+    user[Internet users] --> igw[Internet Gateway]
+    igw --> alb[Application Load Balancer<br/>public subnets]
+
+    subgraph vpc[VPC across two Availability Zones]
+        subgraph public[Public subnets]
+            alb
+            nat[NAT Gateway]
+        end
+        subgraph app[Private application subnets]
+            asg[EC2 Auto Scaling group<br/>demo web application]
+        end
+        subgraph data[Private database subnets]
+            rds[(Amazon RDS for MySQL<br/>encrypted, Multi-AZ)]
+        end
+        alb -->|HTTP| asg
+        asg -->|MySQL 3306| rds
+        asg -->|outbound internet traffic| nat
+    end
+    nat --> igw
+```
+
 ## Deploy
 
 Choose one IaC implementation. Configure the AWS credentials and region first.

@@ -8,6 +8,17 @@ The API provides `GET /items` and `POST /items`. Requests require a Cognito
 user-pool token. Create a test user in the deployed user pool and obtain an ID
 token before calling the API.
 
+## Architecture diagram
+
+```mermaid
+flowchart LR
+    client[Client] -->|GET or POST /items| waf[AWS WAF<br/>rate-based rule]
+    waf --> api[Amazon API Gateway<br/>REST API]
+    cognito[Amazon Cognito<br/>user pool and app client] -. validates token .-> api
+    api -->|authorized request| lambda[AWS Lambda]
+    lambda -->|read or write items| dynamodb[(Amazon DynamoDB)]
+```
+
 ## Deploy
 
 Choose either `terraform/` or `cloudformation/`.

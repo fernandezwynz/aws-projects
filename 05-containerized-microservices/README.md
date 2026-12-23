@@ -10,6 +10,35 @@ without a build/push step. Replace the image parameters with your versioned ECR
 image URIs after publishing your own container images. `/product/*` and
 `/cart/*` route to separate services.
 
+## Architecture diagram
+
+```mermaid
+flowchart LR
+    client[Client] --> igw[Internet Gateway]
+    igw --> alb[Application Load Balancer<br/>public subnets]
+
+    subgraph vpc[VPC across two Availability Zones]
+        subgraph public[Public subnets]
+            alb
+            nat[NAT Gateway]
+        end
+        subgraph private[Private subnets]
+            product[Product ECS Fargate service]
+            cart[Cart ECS Fargate service]
+            discovery[AWS Cloud Map<br/>private service discovery]
+        end
+        alb -->|default and /product/*| product
+        alb -->|/cart/*| cart
+        product -. service discovery .-> discovery
+        cart -. service discovery .-> discovery
+        product -->|outbound internet traffic| nat
+        cart -->|outbound internet traffic| nat
+    end
+    nat --> igw
+    ecr1[(Amazon ECR<br/>product repository)] -->|container image| product
+    ecr2[(Amazon ECR<br/>cart repository)] -->|container image| cart
+```
+
 ## Deploy
 
 Choose either `terraform/` or `cloudformation/`.
