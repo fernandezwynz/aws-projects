@@ -8,29 +8,40 @@ The EC2 instances serve a small demo page to make the load balancer testable.
 Extend the launch template with your own application and database integration.
 The RDS database is private; only the application security group can connect.
 
-## Architecture diagram
+## Reference architecture diagram
+
+This diagram follows the supplied guide. The included IaC is a simpler variant
+with one public load balancer, one EC2 application tier, and RDS.
 
 ```mermaid
 flowchart LR
-    user[Internet users] --> igw[Internet Gateway]
-    igw --> alb[Application Load Balancer<br/>public subnets]
+    users[Internet users] --> publicAlb[Internet-facing Application Load Balancer]
 
-    subgraph vpc[VPC across two Availability Zones]
-        subgraph public[Public subnets]
-            alb
-            nat[NAT Gateway]
+    subgraph vpc[VPC]
+        internalAlb[Internal Application Load Balancer]
+        asg[EC2 Auto Scaling group]
+        subgraph az1[Availability Zone 1]
+            web1[Presentation tier<br/>EC2 web server]
+            app1[Application tier<br/>EC2 backend]
+            primary[(Amazon RDS<br/>primary database)]
         end
-        subgraph app[Private application subnets]
-            asg[EC2 Auto Scaling group<br/>demo web application]
+        subgraph az2[Availability Zone 2]
+            web2[Presentation tier<br/>EC2 web server]
+            app2[Application tier<br/>EC2 backend]
+            standby[(Amazon RDS<br/>failover database)]
         end
-        subgraph data[Private database subnets]
-            rds[(Amazon RDS for MySQL<br/>encrypted, Multi-AZ)]
-        end
-        alb -->|HTTP| asg
-        asg -->|MySQL 3306| rds
-        asg -->|outbound internet traffic| nat
+        publicAlb --> web1
+        publicAlb --> web2
+        web1 --> internalAlb
+        web2 --> internalAlb
+        internalAlb --> app1
+        internalAlb --> app2
+        app1 -->|database traffic| primary
+        app2 -->|database traffic| primary
+        primary -. synchronous replication .-> standby
+        asg -. scales presentation tier .-> web1
+        asg -. scales presentation tier .-> web2
     end
-    nat --> igw
 ```
 
 ## Deploy

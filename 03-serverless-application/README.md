@@ -8,15 +8,18 @@ The API provides `GET /items` and `POST /items`. Requests require a Cognito
 user-pool token. Create a test user in the deployed user pool and obtain an ID
 token before calling the API.
 
-## Architecture diagram
+## Reference architecture diagram
+
+This diagram follows the supplied guide. The included IaC implements the same
+service flow with `GET` and `POST /items` and Cognito user-pool authorization.
 
 ```mermaid
 flowchart LR
-    client[Client] -->|GET or POST /items| waf[AWS WAF<br/>rate-based rule]
-    waf --> api[Amazon API Gateway<br/>REST API]
-    cognito[Amazon Cognito<br/>user pool and app client] -. validates token .-> api
+    mobile[Mobile app] -->|API request| waf[AWS WAF]
+    waf -->|security rules applied| api[Amazon API Gateway]
+    cognito[Amazon Cognito<br/>user pool] -. authenticates user .-> api
     api -->|authorized request| lambda[AWS Lambda]
-    lambda -->|read or write items| dynamodb[(Amazon DynamoDB)]
+    lambda -->|store or read data| dynamodb[(Amazon DynamoDB)]
 ```
 
 ## Deploy

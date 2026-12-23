@@ -10,33 +10,32 @@ without a build/push step. Replace the image parameters with your versioned ECR
 image URIs after publishing your own container images. `/product/*` and
 `/cart/*` route to separate services.
 
-## Architecture diagram
+## Reference architecture diagram
+
+This diagram follows the supplied guide. The included IaC is a different,
+simplified variant using an ALB and Fargate services without the S3 frontend
+or databases shown below.
 
 ```mermaid
 flowchart LR
-    client[Client] --> igw[Internet Gateway]
-    igw --> alb[Application Load Balancer<br/>public subnets]
+    users[Users] -->|load website| s3[Amazon S3<br/>static website]
+    s3 -->|browser API calls| alb[Application Load Balancer]
 
-    subgraph vpc[VPC across two Availability Zones]
-        subgraph public[Public subnets]
-            alb
-            nat[NAT Gateway]
+    subgraph vpc[VPC]
+        autoscaling[Amazon EC2 Auto Scaling]
+        subgraph cluster[Amazon ECS cluster]
+            product[Product catalog service<br/>containers]
+            cart[Shopping cart service<br/>containers]
         end
-        subgraph private[Private subnets]
-            product[Product ECS Fargate service]
-            cart[Cart ECS Fargate service]
-            discovery[AWS Cloud Map<br/>private service discovery]
-        end
-        alb -->|default and /product/*| product
-        alb -->|/cart/*| cart
-        product -. service discovery .-> discovery
-        cart -. service discovery .-> discovery
-        product -->|outbound internet traffic| nat
-        cart -->|outbound internet traffic| nat
+        productDb[(Amazon RDS<br/>product catalog database)]
+        cartDb[(Amazon DynamoDB<br/>shopping cart database)]
+        alb -->|/product| product
+        alb -->|/cart| cart
+        product --> productDb
+        cart --> cartDb
+        autoscaling -. scales cluster capacity .-> product
+        autoscaling -. scales cluster capacity .-> cart
     end
-    nat --> igw
-    ecr1[(Amazon ECR<br/>product repository)] -->|container image| product
-    ecr2[(Amazon ECR<br/>cart repository)] -->|container image| cart
 ```
 
 ## Deploy

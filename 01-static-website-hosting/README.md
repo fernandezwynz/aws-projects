@@ -3,16 +3,21 @@
 **Level:** Beginner  
 **Architecture:** private S3 origin -> CloudFront with Origin Access Control -> optional custom domain; CloudFront WAF protects the distribution.
 
-## Architecture diagram
+## Reference architecture diagram
+
+This diagram follows the supplied guide. The included IaC provisions a private
+S3 origin behind CloudFront; it does not provision the backend API shown here.
 
 ```mermaid
 flowchart LR
-    visitor[Visitor] -->|HTTPS| cloudfront[Amazon CloudFront]
-    waf[AWS WAF] -. protects .-> cloudfront
-    cloudfront -->|OAC-signed origin request| bucket[(Private Amazon S3 bucket)]
-    oac[Origin Access Control] -. signs origin requests .-> cloudfront
-    route53[Amazon Route 53<br/>optional] -. DNS alias .-> cloudfront
-    acm[AWS Certificate Manager<br/>optional certificate] -. custom TLS .-> cloudfront
+    users[Users] -->|DNS lookup| route53[Amazon Route 53]
+    users -->|HTTPS website request| cloudfront[Amazon CloudFront]
+    route53 -->|DNS alias| cloudfront
+    waf[AWS WAF] -. applies security rules .-> cloudfront
+    acm[AWS Certificate Manager] -. provides TLS certificate .-> cloudfront
+    cloudfront -->|OAC-signed origin request| s3[(Amazon S3<br/>static website)]
+    oac[Origin Access Control] -. secures origin access .-> cloudfront
+    s3 -->|API call| backend[Backend API]
 ```
 
 ## Deploy

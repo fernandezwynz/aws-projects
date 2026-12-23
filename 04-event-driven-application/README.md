@@ -9,17 +9,18 @@ idempotency records.
 consumer records each event ID once, making repeated deliveries safe for this
 demo. Failed messages are moved to the DLQ after repeated receives.
 
-## Architecture diagram
+## Reference architecture diagram
+
+This diagram follows the supplied guide. The included IaC instead publishes
+through SNS before SQS and adds DynamoDB idempotency records; see the template.
 
 ```mermaid
 flowchart LR
-    client[Client] -->|POST /events| waf[AWS WAF<br/>rate-based rule]
-    waf --> api[Amazon API Gateway]
-    api --> publisher[Publisher Lambda]
-    publisher -->|publish event| sns[Amazon SNS topic]
-    sns -->|fan out| queue[Amazon SQS work queue]
-    queue -->|event source mapping| consumer[Consumer Lambda]
-    consumer -->|record event ID once| dynamodb[(DynamoDB idempotency table)]
+    mobile[Mobile app] --> api[Amazon API Gateway]
+    api -->|create order| createOrder[Create-order Lambda]
+    createOrder -->|enqueue order| queue[Amazon SQS order queue]
+    queue -->|process order| fulfillOrder[Fulfill-order Lambda]
+    fulfillOrder -->|publish notification| sns[Amazon SNS topic]
     queue -->|after repeated failures| dlq[(Amazon SQS dead-letter queue)]
 ```
 
